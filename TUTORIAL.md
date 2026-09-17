@@ -1296,7 +1296,7 @@ Si la vérification post-déploiement échoue, diagnostique avec ce tableau :
 |---|---|---|
 | 📸 Image cassée (icône brisée) | Fichier pas dans `public/` ou nom incorrect dans `tuteur.json` | Vérifier que le fichier est bien dans `public/` et que `photo` et `bot_avatar` correspondent exactement, extension comprise |
 | 🤖 Le tuteur réclame une clé Gemini au lieu de répondre | Comportement NORMAL | Ce n'est pas une panne : chaque visiteur apporte sa clé. Coller une clé valide suffit. |
-| 🤖 « Votre clé Gemini a été refusée » | Clé révoquée, incomplète, ou copiée avec ses guillemets | En recréer une : Google AI Studio → Get API key. Elle doit faire 39 caractères et commencer par `AIza`. |
+| 🤖 « Votre clé Gemini a été refusée » | Clé révoquée, incomplète, ou copiée avec ses guillemets | En recréer une : Google AI Studio → Get API key, puis la copier en entier. Les clés récentes commencent par `AQ.` ; les anciennes clés en `AIza` sont abandonnées par Google à partir de septembre 2026. |
 | 🤖 « Votre clé a atteint sa limite » | Quota gratuit épuisé (500 requêtes/jour) | Attendre 24 h, ou utiliser une autre clé. Ne concerne que ce visiteur, jamais les autres. |
 | 🖼️ Les schémas ne s'affichent pas | Fichiers absents de `public/assets/` ou non déclarés dans `illustrations.md` | Vérifier les DEUX : le fichier existe, ET il figure dans le catalogue |
 | Le tuteur récite l'ancien cours | Le déploiement date d'avant la dernière modification | Vérifier que le `git push` a bien eu lieu, puis Netlify → Deploys |

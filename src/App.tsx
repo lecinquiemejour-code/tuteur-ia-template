@@ -10,7 +10,7 @@ import { sendMessageToAI, verifierCleApi } from './services/ai';
 import { chargerHistorique, sauvegarderHistorique, type Message } from './services/historique';
 import {
   lireCle, enregistrerCle, effacerCle,
-  nettoyerCle, cleEstBienFormee, masquerCle,
+  nettoyerCle, masquerCle,
 } from './services/cle-api';
 // Le modele est affiche a l'apprenant mais reste NON modifiable : ai-config.json
 // demeure la source unique de verite, lue cote serveur pour l'appel reel.
@@ -163,20 +163,17 @@ export default function App() {
   }, [messages]);
 
   /**
-   * Valide la cle saisie : forme d'abord (gratuit, instantane), puis appel reel
-   * a Gemini. Ce n'est qu'une fois acceptee qu'elle est rangee et que le chat
-   * s'ouvre — l'apprenant ne decouvre donc jamais une cle morte en pleine
-   * conversation.
+   * Valide la cle saisie par un appel reel a Gemini. Ce n'est qu'une fois
+   * acceptee qu'elle est rangee et que le chat s'ouvre — l'apprenant ne
+   * decouvre donc jamais une cle morte en pleine conversation.
+   * POURQUOI aucun controle de forme : le format des cles appartient a Google
+   * et change ("AIza..." puis "AQ...."). Lui seul tranche.
    */
   const handleValiderCle = async (e: React.FormEvent) => {
     e.preventDefault();
     const cle = nettoyerCle(saisieCle);
 
-    if (!cleEstBienFormee(cle)) {
-      setErreurCle("Une clé Gemini commence par « AIza » et compte 39 caractères.");
-      return;
-    }
-
+    console.log('[CLE] Verification aupres de Google...');
     setVerificationEnCours(true);
     setErreurCle(null);
     const probleme = await verifierCleApi(cle);
@@ -538,23 +535,18 @@ export default function App() {
                       autoComplete="current-password"
                       value={saisieCle}
                       onChange={(e) => { setSaisieCle(nettoyerCle(e.target.value)); setErreurCle(null); }}
-                      placeholder="AIza…"
+                      placeholder="Votre clé Gemini"
                       className="flex-1 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block w-full p-3 sm:p-4 outline-none transition-all font-mono"
                     />
                     <button
                       type="submit"
-                      disabled={!cleEstBienFormee(nettoyerCle(saisieCle)) || verificationEnCours}
+                      disabled={saisieCle.length === 0 || verificationEnCours}
                       className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm text-sm font-medium whitespace-nowrap"
                     >
                       {verificationEnCours ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Vérifier'}
                     </button>
                   </div>
                   {erreurCle && <p className="text-xs text-red-600">⚠️ {erreurCle}</p>}
-                  {!erreurCle && saisieCle.length > 0 && !cleEstBienFormee(nettoyerCle(saisieCle)) && (
-                    <p className="text-xs text-gray-500">
-                      Une clé Gemini commence par « AIza » et compte 39 caractères.
-                    </p>
-                  )}
                   <p className="text-xs text-gray-400">
                     Votre clé reste dans cet onglet : elle disparaît à sa fermeture et n'est jamais enregistrée par le site.
                   </p>

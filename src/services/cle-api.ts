@@ -33,18 +33,9 @@ export function nettoyerCle(saisie: string): string {
   return saisie.trim().replace(/^["']|["']$/g, '').trim();
 }
 
-/**
- * Verifie la FORME de la cle, sans appeler Google.
- * Une cle Google AI Studio s'ecrit "AIza" suivi de 35 caracteres.
- * POURQUOI cette verification locale : elle rattrape les fautes de frappe
- * instantanement, sans consommer le quota de l'apprenant.
- *
- * @param cle Cle deja nettoyee
- * @returns true si la forme est plausible
- */
-export function cleEstBienFormee(cle: string): boolean {
-  return /^AIza[A-Za-z0-9_-]{35}$/.test(cle);
-}
+// POURQUOI aucun controle de FORME ici : Google a change le format de ses cles
+// ("AIza..." puis "AQ...."), et un controle local refusait des cles valides.
+// Seul Google sait si une cle est bonne : voir verifierCleApi dans services/ai.ts.
 
 /**
  * Reduit la cle a ses 4 derniers caracteres, pour affichage.
@@ -74,7 +65,7 @@ export function lireCle(): string | null {
 
 /**
  * Range la cle pour la duree de l'onglet.
- * @param cle Cle nettoyee et bien formee
+ * @param cle Cle nettoyee et acceptee par Google
  */
 export function enregistrerCle(cle: string): void {
   try {
